@@ -1,0 +1,161 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Deny all permissions by default; each job grants only what it needs.
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  image:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.img.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compute lowercase image name
+        id: img
+        run: |
+          # Docker/GHCR requires lowercase repository names.
+          IMAGE_NAME=$(printf 'ghcr.io/%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${IMAGE_NAME}:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.img.outputs.tag }}
+            ${{ steps.img.outputs.name }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_INSTANCE_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    # Queue overlapping deploys instead of canceling an active rollout mid-update.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy to EC2 via AWS SSM
+        env:
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          IMAGE_TAG: ${{ needs.image.outputs.image_tag }}
+        run: |
+          REMOTE_SCRIPT=$(cat <<'EOF'
+          set -e
+          cd /opt/shorten-url
+          git fetch --prune origin
+          git checkout --force "__SHA__"
+          touch .env
+          # Rewrite only APP_IMAGE so existing secrets and settings in .env stay intact.
+          (grep -v '^APP_IMAGE=' .env || true) > .env.tmp
+          printf 'APP_IMAGE=%s\n' "__IMAGE_TAG__" >> .env.tmp
+          mv .env.tmp .env
+          docker compose pull app db nginx
+          docker compose up -d --no-build --scale app=3 --wait
+          # Recreate nginx so upstream connections reset cleanly to the new app containers.
+          docker compose up -d --no-deps --force-recreate nginx
+          EOF
+          )
+          REMOTE_SCRIPT="${REMOTE_SCRIPT//__SHA__/$GITHUB_SHA}"
+          REMOTE_SCRIPT="${REMOTE_SCRIPT//__IMAGE_TAG__/$IMAGE_TAG}"
+
+          PARAMS=$(jq -n --arg cmd "$REMOTE_SCRIPT" '{commands: [$cmd]}')
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --parameters "$PARAMS" \
+            --query "Command.CommandId" \
+            --output text)
+
+          DEADLINE=$((SECONDS + 600))
+          STATUS="Pending"
+          while [ "$SECONDS" -lt "$DEADLINE" ]; do
+            INVOCATION=$(aws ssm get-command-invocation \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$EC2_INSTANCE_ID" \
+              --output json 2>/dev/null || true)
+            if [ -n "$INVOCATION" ]; then
+              STATUS=$(echo "$INVOCATION" | jq -r '.Status')
+              case "$STATUS" in
+                Success|Failed|Cancelled|TimedOut)
+                  break
+                  ;;
+              esac
+            fi
+            sleep 5
+          done
+
+          echo "SSM Status: $STATUS"
+          if [ -n "${INVOCATION:-}" ]; then
+            echo "=== STDOUT ==="
+            echo "$INVOCATION" | jq -r '.StandardOutputContent // ""'
+            echo "=== STDERR ==="
+            echo "$INVOCATION" | jq -r '.StandardErrorContent // ""'
+          fi
+
+          if [ "$STATUS" != "Success" ]; then
+            echo "SSM command did not succeed (status: $STATUS)"
+            exit 1
+          fi
+
+      - name: Smoke test health endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL variable is missing"
+            exit 1
+          fi
+          HEALTH_URL="${APP_URL%/}/health"
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 10 "$HEALTH_URL"; then
+              echo ""
+              exit 0
+            fi
+            echo "Attempt $i failed; retrying in 5s..."
+            sleep 5
+          done
+          echo "Smoke test failed for $HEALTH_URL"
+          exit 1

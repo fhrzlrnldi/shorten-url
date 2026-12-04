@@ -1,0 +1,665 @@
+﻿=== 1. node -v, npm ls fastify, typecheck, test, build, npm audit ===
+$ node -v
+v26.8.1
+$ npm ls fastify
+shorten-url@1.0.0 C:\Project\Learn\shorten-url
+`-- fastify@5.12.8
+
+$ npm run typecheck
+
+> shorten-url@1.0.0 typecheck
+> tsc --noEmit
+
+$ npm test
+
+> shorten-url@1.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Project/Learn/shorten-url[39m
+
+ [32m✓[39m test/app.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 13:39:54
+[2m   Duration [22m 2.87s[2m (transform 143ms, setup 0ms, collect 426ms, tests 233ms, environment 0ms, prepare 149ms)[22m
+
+$ npm run build
+
+> shorten-url@1.0.0 build
+> tsc
+
+$ npm audit
+# npm audit report
+
+@vitest/mocker  <=4.1.11
+Severity: moderate
+Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock - https://github.com/advisories/GHSA-82fw-gwwq-j7x9
+Vitest: Code injection via unauthenticated manual mock registration - https://github.com/advisories/GHSA-qxg6-89mg-rqv8
+fix available via `npm audit fix --force`
+Will install vitest@5.1.2, which is a breaking change
+node_modules/@vitest/mocker
+  vitest  0.0.95 - 4.1.10
+  Depends on vulnerable versions of @vitest/mocker
+  Depends on vulnerable versions of tinypool
+  node_modules/vitest
+
+tinypool  <=2.1.1
+Severity: critical
+Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution - https://github.com/advisories/GHSA-5gmw-xhrv-c9v3
+Tinypool: Prototype Pollution Gadget to RCE in run() options - https://github.com/advisories/GHSA-85c8-ppgw-ccpr
+fix available via `npm audit fix --force`
+Will install vitest@5.1.2, which is a breaking change
+node_modules/tinypool
+
+
+3 vulnerabilities (1 moderate, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+(exit codes: typecheck=0, test=0, build=0, audit=1)
+
+=== 2. docker compose down -v / up --build -d --scale app=3 / ps ===
+docker :  Image url-shortener:local Building 
+At line:31 char:3
++   docker compose up --build -d --scale app=3 2>&1
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image url-shortener:local Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 515B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 502B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-alpine
+#3 DONE 3.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 83B done
+#4 DONE 0.0s
+
+#5 [builder 1/8] FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+#5 resolve docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 286B done
+#6 DONE 0.0s
+
+#7 [builder 2/8] WORKDIR /app
+#7 CACHED
+
+#8 [builder 8/8] RUN npm run build
+#8 CACHED
+
+#9 [builder 4/8] RUN npm ci
+#9 CACHED
+
+#10 [builder 7/8] COPY public ./public
+#10 CACHED
+
+#11 [builder 3/8] COPY package.json package-lock.json ./
+#11 CACHED
+
+#12 [runner 4/6] RUN npm ci --omit=dev && npm cache clean --force
+#12 CACHED
+
+#13 [builder 5/8] COPY tsconfig.json ./
+#13 CACHED
+
+#14 [runner 5/6] COPY --from=builder /app/dist ./dist
+#14 CACHED
+
+#15 [builder 6/8] COPY src ./src
+#15 CACHED
+
+#16 [runner 6/6] COPY --from=builder /app/public ./public
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:7a71550aac8896bd2d8684d185ac70f56f5ab233ae0a2c84b1f2c8fff7bd38cc done
+#17 exporting config sha256:04e7a5f2e0212fdbc4c2e555e145d4d282a5cdec562b25742add8107149cd673 done
+#17 exporting attestation manifest sha256:f2f468db8f82ff543b6608f35aa41bace2f7d96bf3afab03e6760d094be0bbb4
+#17 exporting attestation manifest sha256:f2f468db8f82ff543b6608f35aa41bace2f7d96bf3afab03e6760d094be0bbb4 0.0s done
+#17 exporting manifest list sha256:35e89eed980e5b0d226abf48342bcfdad5ebe872cfe913bdc3f21ccf048ac798 0.0s done
+#17 naming to docker.io/library/url-shortener:local done
+#17 unpacking to docker.io/library/url-shortener:local done
+#17 DONE 0.1s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image url-shortener:local Built 
+ Network shorten-url_default Creating 
+ Network shorten-url_default Creating 
+ Volume shorten-url_pgdata Creating 
+ Volume shorten-url_pgdata Creating 
+ Volume shorten-url_pgdata Created 
+ Volume shorten-url_pgdata Created 
+ Network shorten-url_default Created 
+ Network shorten-url_default Created 
+ Container shorten-url-db-1 Creating 
+ Container shorten-url-db-1 Created 
+ Container shorten-url-app-1 Creating 
+ Container shorten-url-app-2 Creating 
+ Container shorten-url-app-3 Creating 
+ Container shorten-url-app-1 Created 
+ Container shorten-url-app-3 Created 
+ Container shorten-url-nginx-1 Creating 
+ Container shorten-url-app-2 Created 
+ Container shorten-url-nginx-1 Created 
+ Container shorten-url-db-1 Starting 
+ Container shorten-url-db-1 Started 
+ Container shorten-url-db-1 Waiting 
+ Container shorten-url-db-1 Healthy 
+ Container shorten-url-app-2 Starting 
+ Container shorten-url-app-2 Started 
+ Container shorten-url-app-1 Starting 
+ Container shorten-url-app-1 Started 
+ Container shorten-url-app-3 Starting 
+ Container shorten-url-app-3 Started 
+ Container shorten-url-app-2 Waiting 
+ Container shorten-url-app-1 Waiting 
+ Container shorten-url-app-3 Waiting 
+ Container shorten-url-app-2 Healthy 
+ Container shorten-url-app-1 Healthy 
+ Container shorten-url-app-3 Healthy 
+ Container shorten-url-nginx-1 Starting 
+ Container shorten-url-nginx-1 Started 
+NAME                  IMAGE                 COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+shorten-url-app-1     url-shortener:local   "docker-entrypoint.s…"   app       13 seconds ago   Up 6 seconds (healthy)    3000/tcp
+shorten-url-app-2     url-shortener:local   "docker-entrypoint.s…"   app       13 seconds ago   Up 6 seconds (healthy)    3000/tcp
+shorten-url-app-3     url-shortener:local   "docker-entrypoint.s…"   app       13 seconds ago   Up 6 seconds (healthy)    3000/tcp
+shorten-url-db-1      postgres:17-alpine    "docker-entrypoint.s…"   db        13 seconds ago   Up 12 seconds (healthy)   5432/tcp
+shorten-url-nginx-1   nginx:1.27-alpine     "/docker-entrypoint.…"   nginx     13 seconds ago   Up Less than a second     0.0.0.0:80->80/tcp, [::]:80->80/tcp
+
+=== 3. Cek /health, /metrics (harus 403), buat link, redirect, statistik ===
+GET /health -> 200 {"status":"ok","database":"ok"}
+GET /metrics -> 403
+POST /api/links -> 201 {"code":"stjSYlB","shortUrl":"http://localhost/stjSYlB"}
+GET /stjSYlB -> 302 Location: https://example.com/verify-batch1
+GET /api/links/stjSYlB -> 200 {"code":"stjSYlB","url":"https://example.com/verify-batch1","clicks":1,"createdAt":"2026-11-28T06:40:21.932Z"}
+
+=== 4. 150 POST /api/links lewat nginx dengan X-Forwarded-For berbeda ===
+{"201":89,"429":61}
+
+=== 5. docker compose stop app, log shutdown, dan exit code tiap replika ===
+docker :  Container shorten-url-app-2 Stopping 
+At line:67 char:3
++   docker compose stop app 2>&1
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container shorten-url-app-2 Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container shorten-url-app-3 Stopping 
+ Container shorten-url-app-1 Stopping 
+ Container shorten-url-app-1 Stopped 
+ Container shorten-url-app-3 Stopped 
+ Container shorten-url-app-2 Stopped 
+--- docker compose logs --no-color app ---
+app-2  | {"level":30,"time":1795848015806,"pid":1,"hostname":"9f809b70991e","msg":"Server listening at http://127.0.0.1:3000"}
+app-2  | {"level":30,"time":1795848015806,"pid":1,"hostname":"9f809b70991e","msg":"Server listening at http://172.20.0.3:3000"}
+app-2  | {"level":30,"time":1795848020133,"pid":1,"hostname":"9f809b70991e","reqId":"req-1","req":{"method":"GET","url":"/health","host":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":40860},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848020146,"pid":1,"hostname":"9f809b70991e","reqId":"req-1","res":{"statusCode":200},"responseTime":11.421656999999868,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848021929,"pid":1,"hostname":"9f809b70991e","reqId":"req-2","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33922},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848015802,"pid":1,"hostname":"3a4c509add5b","msg":"Server listening at http://127.0.0.1:3000"}
+app-2  | {"level":30,"time":1795848021937,"pid":1,"hostname":"9f809b70991e","reqId":"req-2","res":{"statusCode":201},"responseTime":7.102546000000075,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848015803,"pid":1,"hostname":"3a4c509add5b","msg":"Server listening at http://172.20.0.5:3000"}
+app-2  | {"level":30,"time":1795848022757,"pid":1,"hostname":"9f809b70991e","reqId":"req-3","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33936},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848020541,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1","req":{"method":"GET","url":"/health","host":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":40868},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848022761,"pid":1,"hostname":"9f809b70991e","reqId":"req-3","res":{"statusCode":201},"responseTime":3.1759510000001683,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848020546,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1","res":{"statusCode":200},"responseTime":4.358893999999964,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848021569,"pid":1,"hostname":"3a4c509add5b","reqId":"req-2","req":{"method":"GET","url":"/health","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37924},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848021571,"pid":1,"hostname":"3a4c509add5b","reqId":"req-2","res":{"statusCode":200},"responseTime":1.2467900000001464,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022780,"pid":1,"hostname":"9f809b70991e","reqId":"req-4","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33944},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848022783,"pid":1,"hostname":"9f809b70991e","reqId":"req-4","res":{"statusCode":201},"responseTime":2.860953999999765,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022849,"pid":1,"hostname":"9f809b70991e","reqId":"req-5","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33952},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848022853,"pid":1,"hostname":"9f809b70991e","reqId":"req-5","res":{"statusCode":201},"responseTime":3.0444020000004457,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022881,"pid":1,"hostname":"9f809b70991e","reqId":"req-6","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33966},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022406,"pid":1,"hostname":"3a4c509add5b","reqId":"req-3","req":{"method":"GET","url":"/stjSYlB","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37932},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022411,"pid":1,"hostname":"3a4c509add5b","reqId":"req-3","res":{"statusCode":302},"responseTime":4.652834999999868,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022884,"pid":1,"hostname":"9f809b70991e","reqId":"req-6","res":{"statusCode":201},"responseTime":2.468533000000207,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022914,"pid":1,"hostname":"9f809b70991e","reqId":"req-7","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33980},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022804,"pid":1,"hostname":"3a4c509add5b","reqId":"req-4","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37936},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848022917,"pid":1,"hostname":"9f809b70991e","reqId":"req-7","res":{"statusCode":201},"responseTime":2.527100999999675,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848022998,"pid":1,"hostname":"9f809b70991e","reqId":"req-8","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33988},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023001,"pid":1,"hostname":"9f809b70991e","reqId":"req-8","res":{"statusCode":201},"responseTime":2.6752809999998135,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023316,"pid":1,"hostname":"9f809b70991e","reqId":"req-9","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33998},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023320,"pid":1,"hostname":"9f809b70991e","reqId":"req-9","res":{"statusCode":201},"responseTime":3.162945000000036,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848022811,"pid":1,"hostname":"3a4c509add5b","reqId":"req-4","res":{"statusCode":201},"responseTime":6.022169999999278,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848022816,"pid":1,"hostname":"3a4c509add5b","reqId":"req-5","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37942},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022820,"pid":1,"hostname":"3a4c509add5b","reqId":"req-5","res":{"statusCode":201},"responseTime":3.6713639999998122,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848022930,"pid":1,"hostname":"3a4c509add5b","reqId":"req-6","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37944},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022932,"pid":1,"hostname":"3a4c509add5b","reqId":"req-6","res":{"statusCode":201},"responseTime":2.3937550000000556,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848022945,"pid":1,"hostname":"3a4c509add5b","reqId":"req-7","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37960},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022947,"pid":1,"hostname":"3a4c509add5b","reqId":"req-7","res":{"statusCode":201},"responseTime":2.0075409999999465,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848022993,"pid":1,"hostname":"3a4c509add5b","reqId":"req-8","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37966},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023397,"pid":1,"hostname":"9f809b70991e","reqId":"req-a","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34008},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023400,"pid":1,"hostname":"9f809b70991e","reqId":"req-a","res":{"statusCode":201},"responseTime":3.326105000000098,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023432,"pid":1,"hostname":"9f809b70991e","reqId":"req-b","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34020},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023435,"pid":1,"hostname":"9f809b70991e","reqId":"req-b","res":{"statusCode":201},"responseTime":2.4563149999994494,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023452,"pid":1,"hostname":"9f809b70991e","reqId":"req-c","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34024},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848022996,"pid":1,"hostname":"3a4c509add5b","reqId":"req-8","res":{"statusCode":201},"responseTime":2.387257000000318,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023004,"pid":1,"hostname":"3a4c509add5b","reqId":"req-9","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37980},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023007,"pid":1,"hostname":"3a4c509add5b","reqId":"req-9","res":{"statusCode":201},"responseTime":2.3796370000000024,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023025,"pid":1,"hostname":"3a4c509add5b","reqId":"req-a","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37986},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023028,"pid":1,"hostname":"3a4c509add5b","reqId":"req-a","res":{"statusCode":201},"responseTime":2.778940999999577,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023040,"pid":1,"hostname":"3a4c509add5b","reqId":"req-b","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":37998},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023042,"pid":1,"hostname":"3a4c509add5b","reqId":"req-b","res":{"statusCode":201},"responseTime":2.040569000000687,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023119,"pid":1,"hostname":"3a4c509add5b","reqId":"req-c","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38010},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023456,"pid":1,"hostname":"9f809b70991e","reqId":"req-c","res":{"statusCode":201},"responseTime":3.5576750000000175,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023122,"pid":1,"hostname":"3a4c509add5b","reqId":"req-c","res":{"statusCode":201},"responseTime":2.5020329999997557,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023136,"pid":1,"hostname":"3a4c509add5b","reqId":"req-d","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38022},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023139,"pid":1,"hostname":"3a4c509add5b","reqId":"req-d","res":{"statusCode":201},"responseTime":2.7939400000004753,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023216,"pid":1,"hostname":"3a4c509add5b","reqId":"req-e","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38034},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023476,"pid":1,"hostname":"9f809b70991e","reqId":"req-d","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34036},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023479,"pid":1,"hostname":"9f809b70991e","reqId":"req-d","res":{"statusCode":201},"responseTime":2.4582080000000133,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023583,"pid":1,"hostname":"9f809b70991e","reqId":"req-e","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34042},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023585,"pid":1,"hostname":"9f809b70991e","reqId":"req-e","res":{"statusCode":201},"responseTime":2.1754090000013093,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023218,"pid":1,"hostname":"3a4c509add5b","reqId":"req-e","res":{"statusCode":201},"responseTime":2.3832189999993716,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023333,"pid":1,"hostname":"3a4c509add5b","reqId":"req-f","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38038},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023336,"pid":1,"hostname":"3a4c509add5b","reqId":"req-f","res":{"statusCode":201},"responseTime":2.890921000000162,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023416,"pid":1,"hostname":"3a4c509add5b","reqId":"req-g","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38046},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023683,"pid":1,"hostname":"9f809b70991e","reqId":"req-f","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34052},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023686,"pid":1,"hostname":"9f809b70991e","reqId":"req-f","res":{"statusCode":201},"responseTime":2.636029999999664,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023420,"pid":1,"hostname":"3a4c509add5b","reqId":"req-g","res":{"statusCode":201},"responseTime":3.733343999999306,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023700,"pid":1,"hostname":"9f809b70991e","reqId":"req-g","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34056},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023468,"pid":1,"hostname":"3a4c509add5b","reqId":"req-h","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38062},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023471,"pid":1,"hostname":"3a4c509add5b","reqId":"req-h","res":{"statusCode":201},"responseTime":2.811522999999397,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023485,"pid":1,"hostname":"3a4c509add5b","reqId":"req-i","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38078},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023704,"pid":1,"hostname":"9f809b70991e","reqId":"req-g","res":{"statusCode":201},"responseTime":3.43953799999872,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023734,"pid":1,"hostname":"9f809b70991e","reqId":"req-h","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34070},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023487,"pid":1,"hostname":"3a4c509add5b","reqId":"req-i","res":{"statusCode":201},"responseTime":2.4082769999995435,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023516,"pid":1,"hostname":"3a4c509add5b","reqId":"req-j","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38088},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023519,"pid":1,"hostname":"3a4c509add5b","reqId":"req-j","res":{"statusCode":201},"responseTime":3.334129999999277,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023534,"pid":1,"hostname":"3a4c509add5b","reqId":"req-k","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38096},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023536,"pid":1,"hostname":"3a4c509add5b","reqId":"req-k","res":{"statusCode":201},"responseTime":2.4389509999991787,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023737,"pid":1,"hostname":"9f809b70991e","reqId":"req-h","res":{"statusCode":201},"responseTime":2.5459419999988313,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023771,"pid":1,"hostname":"9f809b70991e","reqId":"req-i","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34080},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023548,"pid":1,"hostname":"3a4c509add5b","reqId":"req-l","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38108},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023773,"pid":1,"hostname":"9f809b70991e","reqId":"req-i","res":{"statusCode":201},"responseTime":1.863007000001744,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023799,"pid":1,"hostname":"9f809b70991e","reqId":"req-j","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34094},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023551,"pid":1,"hostname":"3a4c509add5b","reqId":"req-l","res":{"statusCode":201},"responseTime":2.6975890000003346,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023802,"pid":1,"hostname":"9f809b70991e","reqId":"req-j","res":{"statusCode":201},"responseTime":3.1905580000002374,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023833,"pid":1,"hostname":"9f809b70991e","reqId":"req-k","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34102},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023836,"pid":1,"hostname":"9f809b70991e","reqId":"req-k","res":{"statusCode":201},"responseTime":2.8178509999997914,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023918,"pid":1,"hostname":"9f809b70991e","reqId":"req-l","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34108},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023920,"pid":1,"hostname":"9f809b70991e","reqId":"req-l","res":{"statusCode":201},"responseTime":2.120758000000933,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023933,"pid":1,"hostname":"9f809b70991e","reqId":"req-m","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34110},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023935,"pid":1,"hostname":"9f809b70991e","reqId":"req-m","res":{"statusCode":201},"responseTime":2.240273999999772,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848023982,"pid":1,"hostname":"9f809b70991e","reqId":"req-n","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34126},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848023986,"pid":1,"hostname":"9f809b70991e","reqId":"req-n","res":{"statusCode":201},"responseTime":3.284410000000207,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024099,"pid":1,"hostname":"9f809b70991e","reqId":"req-o","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34128},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023562,"pid":1,"hostname":"3a4c509add5b","reqId":"req-m","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38110},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023565,"pid":1,"hostname":"3a4c509add5b","reqId":"req-m","res":{"statusCode":201},"responseTime":2.424949000000197,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023617,"pid":1,"hostname":"3a4c509add5b","reqId":"req-n","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38118},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023620,"pid":1,"hostname":"3a4c509add5b","reqId":"req-n","res":{"statusCode":201},"responseTime":2.751647999999477,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023633,"pid":1,"hostname":"3a4c509add5b","reqId":"req-o","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38130},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024102,"pid":1,"hostname":"9f809b70991e","reqId":"req-o","res":{"statusCode":201},"responseTime":2.9697180000002845,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024132,"pid":1,"hostname":"9f809b70991e","reqId":"req-p","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34142},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024135,"pid":1,"hostname":"9f809b70991e","reqId":"req-p","res":{"statusCode":201},"responseTime":2.4069650000001275,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023635,"pid":1,"hostname":"3a4c509add5b","reqId":"req-o","res":{"statusCode":201},"responseTime":2.0329300000012154,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024233,"pid":1,"hostname":"9f809b70991e","reqId":"req-q","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34154},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024236,"pid":1,"hostname":"9f809b70991e","reqId":"req-q","res":{"statusCode":201},"responseTime":2.881863999999041,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024316,"pid":1,"hostname":"9f809b70991e","reqId":"req-r","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34158},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023766,"pid":1,"hostname":"3a4c509add5b","reqId":"req-p","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38134},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023769,"pid":1,"hostname":"3a4c509add5b","reqId":"req-p","res":{"statusCode":201},"responseTime":2.3962790000005043,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023815,"pid":1,"hostname":"3a4c509add5b","reqId":"req-q","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38146},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024319,"pid":1,"hostname":"9f809b70991e","reqId":"req-r","res":{"statusCode":201},"responseTime":2.9140860000006796,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023818,"pid":1,"hostname":"3a4c509add5b","reqId":"req-q","res":{"statusCode":201},"responseTime":2.610771999999997,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023910,"pid":1,"hostname":"3a4c509add5b","reqId":"req-r","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38154},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023913,"pid":1,"hostname":"3a4c509add5b","reqId":"req-r","res":{"statusCode":201},"responseTime":2.9245709999995597,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848023924,"pid":1,"hostname":"3a4c509add5b","reqId":"req-s","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38170},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848023926,"pid":1,"hostname":"3a4c509add5b","reqId":"req-s","res":{"statusCode":201},"responseTime":2.1838749999988067,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024366,"pid":1,"hostname":"9f809b70991e","reqId":"req-s","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34170},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024000,"pid":1,"hostname":"3a4c509add5b","reqId":"req-t","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38174},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024369,"pid":1,"hostname":"9f809b70991e","reqId":"req-s","res":{"statusCode":201},"responseTime":2.8659740000002785,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024460,"pid":1,"hostname":"9f809b70991e","reqId":"req-t","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34174},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024462,"pid":1,"hostname":"9f809b70991e","reqId":"req-t","res":{"statusCode":201},"responseTime":2.5154330000004848,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024466,"pid":1,"hostname":"9f809b70991e","reqId":"req-u","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34178},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024468,"pid":1,"hostname":"9f809b70991e","reqId":"req-u","res":{"statusCode":201},"responseTime":2.103355000001102,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024515,"pid":1,"hostname":"9f809b70991e","reqId":"req-v","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34184},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024517,"pid":1,"hostname":"9f809b70991e","reqId":"req-v","res":{"statusCode":201},"responseTime":2.374678000000131,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024582,"pid":1,"hostname":"9f809b70991e","reqId":"req-w","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34186},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024003,"pid":1,"hostname":"3a4c509add5b","reqId":"req-t","res":{"statusCode":201},"responseTime":3.0083320000012463,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024016,"pid":1,"hostname":"3a4c509add5b","reqId":"req-u","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38188},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024019,"pid":1,"hostname":"3a4c509add5b","reqId":"req-u","res":{"statusCode":201},"responseTime":2.4788680000001477,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024065,"pid":1,"hostname":"3a4c509add5b","reqId":"req-v","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38200},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024068,"pid":1,"hostname":"3a4c509add5b","reqId":"req-v","res":{"statusCode":201},"responseTime":2.644376000000193,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024082,"pid":1,"hostname":"3a4c509add5b","reqId":"req-w","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38202},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024582,"pid":1,"hostname":"9f809b70991e","reqId":"req-w","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024583,"pid":1,"hostname":"9f809b70991e","reqId":"req-w","res":{"statusCode":429},"responseTime":1.2375229999997828,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024086,"pid":1,"hostname":"3a4c509add5b","reqId":"req-w","res":{"statusCode":201},"responseTime":3.156523000001471,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024116,"pid":1,"hostname":"3a4c509add5b","reqId":"req-x","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38204},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024598,"pid":1,"hostname":"9f809b70991e","reqId":"req-x","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34190},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024598,"pid":1,"hostname":"9f809b70991e","reqId":"req-x","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024598,"pid":1,"hostname":"9f809b70991e","reqId":"req-x","res":{"statusCode":429},"responseTime":0.3552139999992505,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024618,"pid":1,"hostname":"9f809b70991e","reqId":"req-y","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34200},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024618,"pid":1,"hostname":"9f809b70991e","reqId":"req-y","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024618,"pid":1,"hostname":"9f809b70991e","reqId":"req-y","res":{"statusCode":429},"responseTime":0.355013999998846,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024119,"pid":1,"hostname":"3a4c509add5b","reqId":"req-x","res":{"statusCode":201},"responseTime":2.5605259999992995,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024148,"pid":1,"hostname":"3a4c509add5b","reqId":"req-y","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38212},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024149,"pid":1,"hostname":"3a4c509add5b","reqId":"req-y","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024150,"pid":1,"hostname":"3a4c509add5b","reqId":"req-y","res":{"statusCode":429},"responseTime":1.3926510000001144,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024183,"pid":1,"hostname":"3a4c509add5b","reqId":"req-z","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38220},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024183,"pid":1,"hostname":"3a4c509add5b","reqId":"req-z","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024184,"pid":1,"hostname":"3a4c509add5b","reqId":"req-z","res":{"statusCode":429},"responseTime":0.512005999999019,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024216,"pid":1,"hostname":"3a4c509add5b","reqId":"req-10","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38232},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024217,"pid":1,"hostname":"3a4c509add5b","reqId":"req-10","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024217,"pid":1,"hostname":"3a4c509add5b","reqId":"req-10","res":{"statusCode":429},"responseTime":0.3932969999987108,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024333,"pid":1,"hostname":"3a4c509add5b","reqId":"req-11","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38246},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024333,"pid":1,"hostname":"3a4c509add5b","reqId":"req-11","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024333,"pid":1,"hostname":"3a4c509add5b","reqId":"req-11","res":{"statusCode":429},"responseTime":0.4194279999992432,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024647,"pid":1,"hostname":"9f809b70991e","reqId":"req-z","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34214},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024647,"pid":1,"hostname":"9f809b70991e","reqId":"req-z","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024647,"pid":1,"hostname":"9f809b70991e","reqId":"req-z","res":{"statusCode":429},"responseTime":0.37019300000065414,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024710,"pid":1,"hostname":"9f809b70991e","reqId":"req-10","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34226},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024711,"pid":1,"hostname":"9f809b70991e","reqId":"req-10","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024711,"pid":1,"hostname":"9f809b70991e","reqId":"req-10","res":{"statusCode":429},"responseTime":0.37337900000056834,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024743,"pid":1,"hostname":"9f809b70991e","reqId":"req-11","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34228},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024743,"pid":1,"hostname":"9f809b70991e","reqId":"req-11","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024743,"pid":1,"hostname":"9f809b70991e","reqId":"req-11","res":{"statusCode":429},"responseTime":0.45491600000059407,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024774,"pid":1,"hostname":"9f809b70991e","reqId":"req-12","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34232},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024382,"pid":1,"hostname":"3a4c509add5b","reqId":"req-12","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38262},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024383,"pid":1,"hostname":"3a4c509add5b","reqId":"req-12","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-2  | {"level":30,"time":1795848024775,"pid":1,"hostname":"9f809b70991e","reqId":"req-12","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-3  | {"level":30,"time":1795848024383,"pid":1,"hostname":"3a4c509add5b","reqId":"req-12","res":{"statusCode":429},"responseTime":0.550519999998869,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024398,"pid":1,"hostname":"3a4c509add5b","reqId":"req-13","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38268},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024398,"pid":1,"hostname":"3a4c509add5b","reqId":"req-13","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-2  | {"level":30,"time":1795848024775,"pid":1,"hostname":"9f809b70991e","reqId":"req-12","res":{"statusCode":429},"responseTime":0.35220900000058464,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024399,"pid":1,"hostname":"3a4c509add5b","reqId":"req-13","res":{"statusCode":429},"responseTime":0.5656089999993128,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024401,"pid":1,"hostname":"3a4c509add5b","reqId":"req-14","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38276},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024401,"pid":1,"hostname":"3a4c509add5b","reqId":"req-14","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024401,"pid":1,"hostname":"3a4c509add5b","reqId":"req-14","res":{"statusCode":429},"responseTime":0.335917000000336,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024550,"pid":1,"hostname":"3a4c509add5b","reqId":"req-15","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38288},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024550,"pid":1,"hostname":"3a4c509add5b","reqId":"req-15","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024551,"pid":1,"hostname":"3a4c509add5b","reqId":"req-15","res":{"statusCode":429},"responseTime":0.7334769999997661,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024565,"pid":1,"hostname":"3a4c509add5b","reqId":"req-16","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38300},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024566,"pid":1,"hostname":"3a4c509add5b","reqId":"req-16","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024566,"pid":1,"hostname":"3a4c509add5b","reqId":"req-16","res":{"statusCode":429},"responseTime":0.7585410000010597,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024615,"pid":1,"hostname":"3a4c509add5b","reqId":"req-17","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38306},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024616,"pid":1,"hostname":"3a4c509add5b","reqId":"req-17","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024616,"pid":1,"hostname":"3a4c509add5b","reqId":"req-17","res":{"statusCode":429},"responseTime":0.48491399999875284,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024631,"pid":1,"hostname":"3a4c509add5b","reqId":"req-18","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38312},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024631,"pid":1,"hostname":"3a4c509add5b","reqId":"req-18","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024632,"pid":1,"hostname":"3a4c509add5b","reqId":"req-18","res":{"statusCode":429},"responseTime":0.4230440000010276,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024679,"pid":1,"hostname":"3a4c509add5b","reqId":"req-19","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38320},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024679,"pid":1,"hostname":"3a4c509add5b","reqId":"req-19","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-2  | {"level":30,"time":1795848024791,"pid":1,"hostname":"9f809b70991e","reqId":"req-13","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34246},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024680,"pid":1,"hostname":"3a4c509add5b","reqId":"req-19","res":{"statusCode":429},"responseTime":0.8153450000008888,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024695,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1a","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38326},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024695,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1a","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024696,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1a","res":{"statusCode":429},"responseTime":0.5102330000008806,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024758,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1b","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38338},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024759,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1b","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-3  | {"level":30,"time":1795848024759,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1b","res":{"statusCode":429},"responseTime":0.5063549999995303,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024823,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1c","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38352},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024823,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1c","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-3  | {"level":30,"time":1795848024823,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1c","res":{"statusCode":429},"responseTime":0.40577200000006997,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024891,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1d","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38360},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024791,"pid":1,"hostname":"9f809b70991e","reqId":"req-13","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024791,"pid":1,"hostname":"9f809b70991e","reqId":"req-13","res":{"statusCode":429},"responseTime":0.3557649999984278,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024871,"pid":1,"hostname":"9f809b70991e","reqId":"req-14","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34252},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024872,"pid":1,"hostname":"9f809b70991e","reqId":"req-14","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024872,"pid":1,"hostname":"9f809b70991e","reqId":"req-14","res":{"statusCode":429},"responseTime":0.6961610000016663,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024902,"pid":1,"hostname":"9f809b70991e","reqId":"req-15","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34268},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024903,"pid":1,"hostname":"9f809b70991e","reqId":"req-15","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-2  | {"level":30,"time":1795848024903,"pid":1,"hostname":"9f809b70991e","reqId":"req-15","res":{"statusCode":429},"responseTime":0.5708489999997255,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848015819,"pid":1,"hostname":"71b544a42832","msg":"Server listening at http://127.0.0.1:3000"}
+app-1  | {"level":30,"time":1795848015820,"pid":1,"hostname":"71b544a42832","msg":"Server listening at http://172.20.0.4:3000"}
+app-1  | {"level":30,"time":1795848020353,"pid":1,"hostname":"71b544a42832","reqId":"req-1","req":{"method":"GET","url":"/health","host":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":40866},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024891,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1d","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-3  | {"level":30,"time":1795848024892,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1d","res":{"statusCode":429},"responseTime":0.6054149999999936,"msg":"request completed"}
+app-3  | {"level":30,"time":1795848024918,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1e","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":38370},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848024919,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1e","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-3  | {"level":30,"time":1795848024920,"pid":1,"hostname":"3a4c509add5b","reqId":"req-1e","res":{"statusCode":429},"responseTime":0.8953639999999723,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848020361,"pid":1,"hostname":"71b544a42832","reqId":"req-1","res":{"statusCode":200},"responseTime":6.6366240000006655,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022433,"pid":1,"hostname":"71b544a42832","reqId":"req-2","req":{"method":"GET","url":"/api/links/stjSYlB","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33414},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022437,"pid":1,"hostname":"71b544a42832","reqId":"req-2","res":{"statusCode":200},"responseTime":3.5102090000000317,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022740,"pid":1,"hostname":"71b544a42832","reqId":"req-3","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33418},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022746,"pid":1,"hostname":"71b544a42832","reqId":"req-3","res":{"statusCode":201},"responseTime":5.781932999999299,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024933,"pid":1,"hostname":"9f809b70991e","reqId":"req-16","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34272},"msg":"incoming request"}
+app-3  | {"level":30,"time":1795848025342,"pid":1,"hostname":"3a4c509add5b","signal":"SIGTERM","msg":"Shutting down"}
+app-1  | {"level":30,"time":1795848022795,"pid":1,"hostname":"71b544a42832","reqId":"req-4","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33422},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022800,"pid":1,"hostname":"71b544a42832","reqId":"req-4","res":{"statusCode":201},"responseTime":4.465201999999408,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024933,"pid":1,"hostname":"9f809b70991e","reqId":"req-16","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 57 seconds","stack":"Error: Rate limit exceeded, retry in 57 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 57 seconds"}
+app-1  | {"level":30,"time":1795848022832,"pid":1,"hostname":"71b544a42832","reqId":"req-5","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33428},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024933,"pid":1,"hostname":"9f809b70991e","reqId":"req-16","res":{"statusCode":429},"responseTime":0.3393130000004021,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848024948,"pid":1,"hostname":"9f809b70991e","reqId":"req-17","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":34286},"msg":"incoming request"}
+app-2  | {"level":30,"time":1795848024949,"pid":1,"hostname":"9f809b70991e","reqId":"req-17","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 57 seconds","stack":"Error: Rate limit exceeded, retry in 57 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 57 seconds"}
+app-2  | {"level":30,"time":1795848024949,"pid":1,"hostname":"9f809b70991e","reqId":"req-17","res":{"statusCode":429},"responseTime":0.4239059999999881,"msg":"request completed"}
+app-2  | {"level":30,"time":1795848025331,"pid":1,"hostname":"9f809b70991e","signal":"SIGTERM","msg":"Shutting down"}
+app-1  | {"level":30,"time":1795848022834,"pid":1,"hostname":"71b544a42832","reqId":"req-5","res":{"statusCode":201},"responseTime":2.2974629999998797,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022865,"pid":1,"hostname":"71b544a42832","reqId":"req-6","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33430},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022868,"pid":1,"hostname":"71b544a42832","reqId":"req-6","res":{"statusCode":201},"responseTime":2.4498619999994844,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022898,"pid":1,"hostname":"71b544a42832","reqId":"req-7","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33436},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022900,"pid":1,"hostname":"71b544a42832","reqId":"req-7","res":{"statusCode":201},"responseTime":2.4843140000002677,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022961,"pid":1,"hostname":"71b544a42832","reqId":"req-8","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33446},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022964,"pid":1,"hostname":"71b544a42832","reqId":"req-8","res":{"statusCode":201},"responseTime":2.4789980000005016,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848022977,"pid":1,"hostname":"71b544a42832","reqId":"req-9","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33458},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848022980,"pid":1,"hostname":"71b544a42832","reqId":"req-9","res":{"statusCode":201},"responseTime":2.8068450000000666,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023057,"pid":1,"hostname":"71b544a42832","reqId":"req-a","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33470},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023060,"pid":1,"hostname":"71b544a42832","reqId":"req-a","res":{"statusCode":201},"responseTime":2.940486999999848,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023072,"pid":1,"hostname":"71b544a42832","reqId":"req-b","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33486},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023076,"pid":1,"hostname":"71b544a42832","reqId":"req-b","res":{"statusCode":201},"responseTime":3.0594509999991715,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023088,"pid":1,"hostname":"71b544a42832","reqId":"req-c","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33488},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023091,"pid":1,"hostname":"71b544a42832","reqId":"req-c","res":{"statusCode":201},"responseTime":2.4007170000004407,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023104,"pid":1,"hostname":"71b544a42832","reqId":"req-d","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33490},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023106,"pid":1,"hostname":"71b544a42832","reqId":"req-d","res":{"statusCode":201},"responseTime":2.393293000000085,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023152,"pid":1,"hostname":"71b544a42832","reqId":"req-e","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33496},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023155,"pid":1,"hostname":"71b544a42832","reqId":"req-e","res":{"statusCode":201},"responseTime":2.8550879999993413,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023167,"pid":1,"hostname":"71b544a42832","reqId":"req-f","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33510},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023169,"pid":1,"hostname":"71b544a42832","reqId":"req-f","res":{"statusCode":201},"responseTime":2.2018639999996594,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023183,"pid":1,"hostname":"71b544a42832","reqId":"req-g","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33516},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023185,"pid":1,"hostname":"71b544a42832","reqId":"req-g","res":{"statusCode":201},"responseTime":2.2762030000003506,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023199,"pid":1,"hostname":"71b544a42832","reqId":"req-h","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33526},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023201,"pid":1,"hostname":"71b544a42832","reqId":"req-h","res":{"statusCode":201},"responseTime":2.0801600000004328,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023231,"pid":1,"hostname":"71b544a42832","reqId":"req-i","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33540},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023234,"pid":1,"hostname":"71b544a42832","reqId":"req-i","res":{"statusCode":201},"responseTime":2.344589000000269,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023247,"pid":1,"hostname":"71b544a42832","reqId":"req-j","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33550},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023249,"pid":1,"hostname":"71b544a42832","reqId":"req-j","res":{"statusCode":201},"responseTime":2.3284340000000157,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023262,"pid":1,"hostname":"71b544a42832","reqId":"req-k","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33566},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023265,"pid":1,"hostname":"71b544a42832","reqId":"req-k","res":{"statusCode":201},"responseTime":2.3211700000001656,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023278,"pid":1,"hostname":"71b544a42832","reqId":"req-l","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33578},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023281,"pid":1,"hostname":"71b544a42832","reqId":"req-l","res":{"statusCode":201},"responseTime":2.2918030000000726,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023283,"pid":1,"hostname":"71b544a42832","reqId":"req-m","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33594},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023286,"pid":1,"hostname":"71b544a42832","reqId":"req-m","res":{"statusCode":201},"responseTime":2.4525770000000193,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023301,"pid":1,"hostname":"71b544a42832","reqId":"req-n","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33600},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023304,"pid":1,"hostname":"71b544a42832","reqId":"req-n","res":{"statusCode":201},"responseTime":2.6599779999996827,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023350,"pid":1,"hostname":"71b544a42832","reqId":"req-o","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33606},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023353,"pid":1,"hostname":"71b544a42832","reqId":"req-o","res":{"statusCode":201},"responseTime":3.3560279999992417,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023365,"pid":1,"hostname":"71b544a42832","reqId":"req-p","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33622},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023368,"pid":1,"hostname":"71b544a42832","reqId":"req-p","res":{"statusCode":201},"responseTime":2.3937630000000354,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023380,"pid":1,"hostname":"71b544a42832","reqId":"req-q","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33638},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023383,"pid":1,"hostname":"71b544a42832","reqId":"req-q","res":{"statusCode":201},"responseTime":2.622028999999202,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023501,"pid":1,"hostname":"71b544a42832","reqId":"req-r","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33642},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023504,"pid":1,"hostname":"71b544a42832","reqId":"req-r","res":{"statusCode":201},"responseTime":2.973445999999967,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023600,"pid":1,"hostname":"71b544a42832","reqId":"req-s","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33646},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023604,"pid":1,"hostname":"71b544a42832","reqId":"req-s","res":{"statusCode":201},"responseTime":3.440744999999879,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023648,"pid":1,"hostname":"71b544a42832","reqId":"req-t","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33662},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023651,"pid":1,"hostname":"71b544a42832","reqId":"req-t","res":{"statusCode":201},"responseTime":2.5458119999984774,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023666,"pid":1,"hostname":"71b544a42832","reqId":"req-u","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33672},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023669,"pid":1,"hostname":"71b544a42832","reqId":"req-u","res":{"statusCode":201},"responseTime":2.9163859999989654,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023716,"pid":1,"hostname":"71b544a42832","reqId":"req-v","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33682},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023718,"pid":1,"hostname":"71b544a42832","reqId":"req-v","res":{"statusCode":201},"responseTime":2.355330000000322,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023748,"pid":1,"hostname":"71b544a42832","reqId":"req-w","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33698},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023751,"pid":1,"hostname":"71b544a42832","reqId":"req-w","res":{"statusCode":201},"responseTime":2.447151999998823,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023783,"pid":1,"hostname":"71b544a42832","reqId":"req-x","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33704},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023784,"pid":1,"hostname":"71b544a42832","reqId":"req-x","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023785,"pid":1,"hostname":"71b544a42832","reqId":"req-x","res":{"statusCode":429},"responseTime":1.9774379999998928,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023855,"pid":1,"hostname":"71b544a42832","reqId":"req-y","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33708},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023856,"pid":1,"hostname":"71b544a42832","reqId":"req-y","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023856,"pid":1,"hostname":"71b544a42832","reqId":"req-y","res":{"statusCode":429},"responseTime":0.48299000000042724,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023872,"pid":1,"hostname":"71b544a42832","reqId":"req-z","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33724},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023873,"pid":1,"hostname":"71b544a42832","reqId":"req-z","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023873,"pid":1,"hostname":"71b544a42832","reqId":"req-z","res":{"statusCode":429},"responseTime":0.5805280000004132,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023888,"pid":1,"hostname":"71b544a42832","reqId":"req-10","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33726},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023888,"pid":1,"hostname":"71b544a42832","reqId":"req-10","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023888,"pid":1,"hostname":"71b544a42832","reqId":"req-10","res":{"statusCode":429},"responseTime":0.5932219999995141,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023941,"pid":1,"hostname":"71b544a42832","reqId":"req-11","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33742},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023941,"pid":1,"hostname":"71b544a42832","reqId":"req-11","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023942,"pid":1,"hostname":"71b544a42832","reqId":"req-11","res":{"statusCode":429},"responseTime":0.7538710000007995,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023950,"pid":1,"hostname":"71b544a42832","reqId":"req-12","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33756},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023950,"pid":1,"hostname":"71b544a42832","reqId":"req-12","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023951,"pid":1,"hostname":"71b544a42832","reqId":"req-12","res":{"statusCode":429},"responseTime":0.37610400000085065,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848023965,"pid":1,"hostname":"71b544a42832","reqId":"req-13","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33760},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848023966,"pid":1,"hostname":"71b544a42832","reqId":"req-13","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848023966,"pid":1,"hostname":"71b544a42832","reqId":"req-13","res":{"statusCode":429},"responseTime":0.7387470000012399,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024035,"pid":1,"hostname":"71b544a42832","reqId":"req-14","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33772},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024035,"pid":1,"hostname":"71b544a42832","reqId":"req-14","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024036,"pid":1,"hostname":"71b544a42832","reqId":"req-14","res":{"statusCode":429},"responseTime":0.7429010000014387,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024049,"pid":1,"hostname":"71b544a42832","reqId":"req-15","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33786},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024049,"pid":1,"hostname":"71b544a42832","reqId":"req-15","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024049,"pid":1,"hostname":"71b544a42832","reqId":"req-15","res":{"statusCode":429},"responseTime":0.5497489999997924,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024164,"pid":1,"hostname":"71b544a42832","reqId":"req-16","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33794},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024165,"pid":1,"hostname":"71b544a42832","reqId":"req-16","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024165,"pid":1,"hostname":"71b544a42832","reqId":"req-16","res":{"statusCode":429},"responseTime":0.4036070000001928,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024200,"pid":1,"hostname":"71b544a42832","reqId":"req-17","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33802},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024200,"pid":1,"hostname":"71b544a42832","reqId":"req-17","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024201,"pid":1,"hostname":"71b544a42832","reqId":"req-17","res":{"statusCode":429},"responseTime":0.564275999999154,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024250,"pid":1,"hostname":"71b544a42832","reqId":"req-18","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33818},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024250,"pid":1,"hostname":"71b544a42832","reqId":"req-18","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024250,"pid":1,"hostname":"71b544a42832","reqId":"req-18","res":{"statusCode":429},"responseTime":0.5533850000010716,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024254,"pid":1,"hostname":"71b544a42832","reqId":"req-19","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33828},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024254,"pid":1,"hostname":"71b544a42832","reqId":"req-19","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024255,"pid":1,"hostname":"71b544a42832","reqId":"req-19","res":{"statusCode":429},"responseTime":0.350985999999466,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024267,"pid":1,"hostname":"71b544a42832","reqId":"req-1a","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33844},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024267,"pid":1,"hostname":"71b544a42832","reqId":"req-1a","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024268,"pid":1,"hostname":"71b544a42832","reqId":"req-1a","res":{"statusCode":429},"responseTime":0.42765399999916553,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024282,"pid":1,"hostname":"71b544a42832","reqId":"req-1b","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33850},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024282,"pid":1,"hostname":"71b544a42832","reqId":"req-1b","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024283,"pid":1,"hostname":"71b544a42832","reqId":"req-1b","res":{"statusCode":429},"responseTime":0.5135489999993297,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024285,"pid":1,"hostname":"71b544a42832","reqId":"req-1c","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33860},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024285,"pid":1,"hostname":"71b544a42832","reqId":"req-1c","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024286,"pid":1,"hostname":"71b544a42832","reqId":"req-1c","res":{"statusCode":429},"responseTime":0.3806029999996099,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024299,"pid":1,"hostname":"71b544a42832","reqId":"req-1d","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33862},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024299,"pid":1,"hostname":"71b544a42832","reqId":"req-1d","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024300,"pid":1,"hostname":"71b544a42832","reqId":"req-1d","res":{"statusCode":429},"responseTime":0.5340089999990596,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024350,"pid":1,"hostname":"71b544a42832","reqId":"req-1e","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33864},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024350,"pid":1,"hostname":"71b544a42832","reqId":"req-1e","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024351,"pid":1,"hostname":"71b544a42832","reqId":"req-1e","res":{"statusCode":429},"responseTime":1.299461999999039,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024374,"pid":1,"hostname":"71b544a42832","reqId":"req-1f","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33876},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024374,"pid":1,"hostname":"71b544a42832","reqId":"req-1f","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024374,"pid":1,"hostname":"71b544a42832","reqId":"req-1f","res":{"statusCode":429},"responseTime":0.43410600000061095,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024413,"pid":1,"hostname":"71b544a42832","reqId":"req-1g","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33890},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024413,"pid":1,"hostname":"71b544a42832","reqId":"req-1g","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024413,"pid":1,"hostname":"71b544a42832","reqId":"req-1g","res":{"statusCode":429},"responseTime":0.39906799999880604,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024429,"pid":1,"hostname":"71b544a42832","reqId":"req-1h","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33896},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024429,"pid":1,"hostname":"71b544a42832","reqId":"req-1h","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024430,"pid":1,"hostname":"71b544a42832","reqId":"req-1h","res":{"statusCode":429},"responseTime":0.29241300000103365,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024445,"pid":1,"hostname":"71b544a42832","reqId":"req-1i","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33900},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024445,"pid":1,"hostname":"71b544a42832","reqId":"req-1i","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024445,"pid":1,"hostname":"71b544a42832","reqId":"req-1i","res":{"statusCode":429},"responseTime":0.45049699999981385,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024482,"pid":1,"hostname":"71b544a42832","reqId":"req-1j","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33908},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024482,"pid":1,"hostname":"71b544a42832","reqId":"req-1j","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024482,"pid":1,"hostname":"71b544a42832","reqId":"req-1j","res":{"statusCode":429},"responseTime":0.40032000000064727,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024499,"pid":1,"hostname":"71b544a42832","reqId":"req-1k","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33910},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024499,"pid":1,"hostname":"71b544a42832","reqId":"req-1k","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024500,"pid":1,"hostname":"71b544a42832","reqId":"req-1k","res":{"statusCode":429},"responseTime":0.4739929999996093,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024532,"pid":1,"hostname":"71b544a42832","reqId":"req-1l","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33920},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024532,"pid":1,"hostname":"71b544a42832","reqId":"req-1l","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024533,"pid":1,"hostname":"71b544a42832","reqId":"req-1l","res":{"statusCode":429},"responseTime":0.5279369999989285,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024663,"pid":1,"hostname":"71b544a42832","reqId":"req-1m","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33928},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024663,"pid":1,"hostname":"71b544a42832","reqId":"req-1m","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024663,"pid":1,"hostname":"71b544a42832","reqId":"req-1m","res":{"statusCode":429},"responseTime":0.4564090000003489,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024727,"pid":1,"hostname":"71b544a42832","reqId":"req-1n","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33942},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024727,"pid":1,"hostname":"71b544a42832","reqId":"req-1n","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 59 seconds","stack":"Error: Rate limit exceeded, retry in 59 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 59 seconds"}
+app-1  | {"level":30,"time":1795848024727,"pid":1,"hostname":"71b544a42832","reqId":"req-1n","res":{"statusCode":429},"responseTime":0.38740599999982805,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024807,"pid":1,"hostname":"71b544a42832","reqId":"req-1o","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33950},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024807,"pid":1,"hostname":"71b544a42832","reqId":"req-1o","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-1  | {"level":30,"time":1795848024807,"pid":1,"hostname":"71b544a42832","reqId":"req-1o","res":{"statusCode":429},"responseTime":0.41598100000010163,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024839,"pid":1,"hostname":"71b544a42832","reqId":"req-1p","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33966},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024839,"pid":1,"hostname":"71b544a42832","reqId":"req-1p","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-1  | {"level":30,"time":1795848024840,"pid":1,"hostname":"71b544a42832","reqId":"req-1p","res":{"statusCode":429},"responseTime":0.47539599999981874,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024854,"pid":1,"hostname":"71b544a42832","reqId":"req-1q","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33974},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024854,"pid":1,"hostname":"71b544a42832","reqId":"req-1q","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-1  | {"level":30,"time":1795848024855,"pid":1,"hostname":"71b544a42832","reqId":"req-1q","res":{"statusCode":429},"responseTime":0.33349200000157,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024887,"pid":1,"hostname":"71b544a42832","reqId":"req-1r","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33984},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024887,"pid":1,"hostname":"71b544a42832","reqId":"req-1r","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-1  | {"level":30,"time":1795848024887,"pid":1,"hostname":"71b544a42832","reqId":"req-1r","res":{"statusCode":429},"responseTime":0.3217100000001665,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848024896,"pid":1,"hostname":"71b544a42832","reqId":"req-1s","req":{"method":"POST","url":"/api/links","host":"localhost","remoteAddress":"172.20.0.1","remotePort":33994},"msg":"incoming request"}
+app-1  | {"level":30,"time":1795848024896,"pid":1,"hostname":"71b544a42832","reqId":"req-1s","res":{"statusCode":429},"err":{"type":"Error","message":"Rate limit exceeded, retry in 58 seconds","stack":"Error: Rate limit exceeded, retry in 58 seconds\n    at Object.defaultErrorResponse [as errorResponseBuilder] (/app/node_modules/@fastify/rate-limit/index.js:32:15)\n    at Object.<anonymous> (/app/node_modules/@fastify/rate-limit/index.js:333:18)","statusCode":429},"msg":"Rate limit exceeded, retry in 58 seconds"}
+app-1  | {"level":30,"time":1795848024896,"pid":1,"hostname":"71b544a42832","reqId":"req-1s","res":{"statusCode":429},"responseTime":0.44671999999991385,"msg":"request completed"}
+app-1  | {"level":30,"time":1795848025331,"pid":1,"hostname":"71b544a42832","signal":"SIGTERM","msg":"Shutting down"}
+--- docker inspect exit codes ---
+/shorten-url-app-1 | Status=exited | ExitCode=0
+/shorten-url-app-2 | Status=exited | ExitCode=0
+/shorten-url-app-3 | Status=exited | ExitCode=0
+
+=== 6. Kode test 503 yang baru (test/app.test.ts baris 134-172) ===
+  it('retries when generated short code collides and returns 503 if all attempts collide', async () => {
+    const store = new MemoryLinkStore();
+    await store.createLink('dup1234', 'https://already.exists');
+
+    const codes = ['dup1234', 'uniq567'];
+    let idx = 0;
+    const app = await buildApp({
+      store,
+      baseUrl: 'http://localhost',
+      codeGenerator: () => codes[idx++] ?? 'fallback',
+      logger: false,
+    });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/links',
+      payload: { url: 'https://example.org' },
+    });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.json<{ code: string }>().code).toBe('uniq567');
+
+    const exhaustedApp = await buildApp({
+      store,
+      baseUrl: 'http://localhost',
+      codeGenerator: () => 'dup1234',
+      logger: false,
+    });
+
+    const exhaustedRes = await exhaustedApp.inject({
+      method: 'POST',
+      url: '/api/links',
+      payload: { url: 'https://example.org' },
+    });
+    expect(exhaustedRes.statusCode).toBe(503);
+
+    await exhaustedApp.close();
+    await app.close();
+  });
+
+=== 7. docker compose down -v ===
+docker :  Container shorten-url-nginx-1 Stopping 
+At line:78 char:3
++   docker compose down -v 2>&1
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container shorten-url-nginx-1 Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container shorten-url-nginx-1 Stopped 
+ Container shorten-url-nginx-1 Removing 
+ Container shorten-url-nginx-1 Removed 
+ Container shorten-url-app-2 Stopping 
+ Container shorten-url-app-1 Stopping 
+ Container shorten-url-app-3 Stopping 
+ Container shorten-url-app-1 Stopped 
+ Container shorten-url-app-1 Removing 
+ Container shorten-url-app-3 Stopped 
+ Container shorten-url-app-3 Removing 
+ Container shorten-url-app-2 Stopped 
+ Container shorten-url-app-2 Removing 
+ Container shorten-url-app-1 Removed 
+ Container shorten-url-app-3 Removed 
+ Container shorten-url-app-2 Removed 
+ Container shorten-url-db-1 Stopping 
+ Container shorten-url-db-1 Stopped 
+ Container shorten-url-db-1 Removing 
+ Container shorten-url-db-1 Removed 
+ Network shorten-url_default Removing 
+ Volume shorten-url_pgdata Removing 
+ Volume shorten-url_pgdata Removed 
+ Network shorten-url_default Removed 

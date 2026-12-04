@@ -1,0 +1,210 @@
+LAPORAN TAHAP 1 - URL SHORTENER
+Tanggal: 2026-11-28
+
+======================================================================
+BAGIAN A - PERBAIKAN YANG DILAKUKAN
+======================================================================
+
+1. docker-compose.yml
+Sebelum:
+  db:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-shorten_url}
+  app:
+    environment:
+      PORT: ${PORT:-3000}
+      BASE_URL: ${BASE_URL:-http://localhost}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-shorten_url}}
+  nginx:
+    depends_on:
+      - app
+
+Sesudah:
+  db:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?wajib diisi}
+      POSTGRES_DB: ${POSTGRES_DB:-shorten_url}
+  app:
+    environment:
+      PORT: ${PORT:-3000}
+      BASE_URL: ${BASE_URL:-http://localhost}
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?wajib diisi}@db:5432/${POSTGRES_DB:-shorten_url}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  nginx:
+    depends_on:
+      app:
+        condition: service_healthy
+
+Alasan:
+- Menghapus password fallback dari file Compose.
+- Mewajibkan POSTGRES_PASSWORD dari .env / environment dan menyusun DATABASE_URL darinya.
+- Menambahkan healthcheck ke /health pada service app.
+
+----------------------------------------------------------------------
+
+2. .env.example
+Sebelum:
+  PORT=3000
+  BASE_URL=http://localhost
+  DATABASE_URL=postgres://postgres:postgres@db:5432/shorten_url
+  POSTGRES_USER=postgres
+  POSTGRES_PASSWORD=postgres
+  POSTGRES_DB=shorten_url
+  APP_IMAGE=url-shortener:local
+
+Sesudah:
+  PORT=3000
+  BASE_URL=http://localhost
+  POSTGRES_USER=postgres
+  POSTGRES_PASSWORD=ganti_dengan_password_anda
+  POSTGRES_DB=shorten_url
+  APP_IMAGE=url-shortener:local
+  # Untuk menjalankan app langsung di luar Docker Compose:
+  # DATABASE_URL=postgres://postgres:<password>@localhost:5432/shorten_url
+
+Alasan:
+- Tidak ada password default nyata di luar .env, hanya contoh isian.
+
+----------------------------------------------------------------------
+
+3. package.json & .nvmrc
+Sebelum (package.json):
+  "private": true,
+  "type": "module",
+  "scripts": {
+(.nvmrc belum ada)
+
+Sesudah (package.json):
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+Sesudah (.nvmrc):
+  24
+
+Alasan:
+- Menyamakan versi Node 24 di Dockerfile, package.json (engines), dan .nvmrc.
+
+----------------------------------------------------------------------
+
+4. README.md
+Sebelum:
+- Tidak mencatat bahwa rate limit berlaku per replika.
+- Memiliki contoh DATABASE_URL dengan password `:postgres`.
+- Tidak menjelaskan kewajiban menyalin .env.example ke .env dan mengisi POSTGRES_PASSWORD.
+
+Sesudah:
+- Ditambahkan catatan bahwa rate limiting POST /api/links disimpan di memori sehingga berlaku per replika saat di-scale.
+- Password pada contoh DATABASE_URL diganti placeholder `<password>`.
+- Ditambahkan langkah `cp .env.example .env` dan pengisian POSTGRES_PASSWORD.
+
+Catatan kepatuhan lain:
+- package-lock.json tersedia dan tidak masuk .gitignore.
+- Semua service di docker-compose.yml memakai restart: unless-stopped.
+
+----------------------------------------------------------------------
+VERIFIKASI SETELAH BAGIAN A
+----------------------------------------------------------------------
+- package-lock.json ada: True
+- npm run typecheck: lolos (0 error)
+- npm test: 8/8 test lolos (test/app.test.ts)
+- npm run build: lolos (tsc)
+- Docker Compose end-to-end (`docker compose up --build -d --scale app=2`, lalu `docker compose down -v`):
+  - db, app-1, app-2 berstatus healthy; nginx running
+  - GET http://localhost/health -> 200 {"status":"ok","database":"ok"}
+  - GET http://localhost/metrics -> 403
+  - POST http://localhost/api/links -> 201 {"code":"WZjZ3hB","shortUrl":"http://localhost/WZjZ3hB"}
+  - GET http://localhost/WZjZ3hB -> 302 (Location: https://example.com/check)
+  - GET http://localhost/api/links/WZjZ3hB -> 200 (clicks: 1)
+
+======================================================================
+BAGIAN B - DAFTAR TEMUAN REVIEW KODE (BELUM DIUBAH)
+======================================================================
+
+1. src/store.ts | Baris 25 | Keterbacaan
+   Masalah: Angka ajaib `84729104` untuk SCHEMA_LOCK_ID tanpa konteks asal angka.
+   Usul: Beri komentar singkat "kenapa" (ID tetap untuk lock skema tabel links) atau pakai `pg_advisory_xact_lock(hashtext('links_schema_init'))`.
+
+2. src/store.ts | Baris 44 | Bug
+   Masalah: Error saat `pg_advisory_unlock` ditelan diam-diam (`.catch(() => {})`). Jika gagal, koneksi bisa kembali ke pool dalam keadaan masih memegang session lock.
+   Usul: Gunakan transaksi (`BEGIN` + `SELECT pg_advisory_xact_lock(...)` + `COMMIT`/`ROLLBACK`), atau lepaskan koneksi rusak dengan `client.release(true)` jika unlock gagal.
+
+3. src/store.ts | Baris 62 | Keterbacaan
+   Masalah: Non-null assertion `result.rows[0]!` memaksakan tipe.
+   Usul: Ganti dengan pengecekan eksplisit `if (!row) throw new Error('Insert failed to return row')`.
+
+4. src/store.ts | Baris 51-68, 89-107 | Keterbacaan
+   Masalah: Duplikasi tipe row SQL dan mapping `LinkRecord` (`Number(row.clicks)`, `toISOString()`) di `createLink` dan `getStats`.
+   Usul: Ekstrak tipe `LinkRow` dan satu helper `toLinkRecord(row)`.
+
+5. src/app.ts | Baris 13, 48-52 | Keterbacaan / Keamanan
+   Masalah: `PRIVATE_IP_RE` + `isTrustedProxy` terlalu padat; pola `^...|fc|fd` terlalu longgar karena cocok dengan string apa pun berawalan `fc`/`fd`.
+   Usul: Ganti regex padat dengan pengecekan prefix/blok IP private yang eksplisit dan mudah dibaca, disertai komentar singkat mengapa hanya `hop === 0` yang dipercaya.
+
+6. src/app.ts | Baris 54-198 | Keterbacaan
+   Masalah: Fungsi `buildApp` terlalu panjang (~145 baris) karena mencampur setup metrik, hooks, dan seluruh route.
+   Usul: Pecah setup metrik + hooks ke helper lokal `registerMetrics(app)` di file yang sama.
+
+7. src/app.ts | Baris 58-59, 89 | Keterbacaan
+   Masalah: Angka ajaib `30`, `60_000`, dan array bucket histogram ditulis langsung di dalam `buildApp`.
+   Usul: Ekstrak ke konstanta bernama di atas file (`DEFAULT_RATE_LIMIT_MAX`, `DEFAULT_RATE_LIMIT_WINDOW_MS`, `HTTP_DURATION_BUCKETS`).
+
+8. src/app.ts | Baris 169-195 | Keterbacaan
+   Masalah: Validasi `CODE_PATTERN.test(code)` dan respons 404 `'Short link not found'` berulang di dua route.
+   Usul: Rapikan jika perlu tanpa menambah abstraksi berlebih.
+
+9. src/server.ts | Baris 16 | Bug
+   Masalah: `Number(process.env.PORT ?? 3000)` mengubah `PORT=""` menjadi `0` lalu gagal dengan `Invalid PORT`.
+   Usul: Gunakan `Number(process.env.PORT || 3000)`.
+
+10. src/server.ts | Baris 31-36 | Bug
+    Masalah: Handler `shutdown` tidak mencegah eksekusi ganda bila sinyal datang berulang dan tidak menangani error saat `app.close()` / `store.close()`.
+    Usul: Tambahkan guard `isShuttingDown` dan `try/catch` yang keluar dengan kode `1` bila gagal.
+
+11. public/index.html | Baris 63-69 | Bug
+    Masalah: `refreshStats()` mengabaikan `!res.ok` secara diam-diam dan tidak menangkap error jaringan.
+    Usul: Bungkus `fetch` dengan `try/catch` dan tampilkan pesan error di `#error` bila gagal.
+
+12. public/index.html | Baris 97-102 | Bug
+    Masalah: `navigator.clipboard.writeText(...)` tanpa `try/catch` bisa memicu unhandled rejection di konteks non-HTTPS atau saat izin ditolak.
+    Usul: Tambahkan `try/catch` dan tampilkan pesan bila penyalinan gagal.
+
+13. public/index.html | Baris 101, 105 | Keterbacaan
+    Masalah: Angka ajaib `1200` dan `300`, serta `setTimeout(refreshStats, 300)` bersifat tebakan timing.
+    Usul: Beri nama konstanta atau refresh saat event `focus` / tombol refresh.
+
+14. test/app.test.ts | Baris 179-202 | Cakupan test
+    Masalah: Test `/metrics` belum menguji rute tak dikenal (`unmatched`) dan belum memverifikasi label `status_code`.
+    Usul: Tambahkan request ke path tak dikenal dan pastikan path mentah tidak muncul di `/metrics` (yang muncul `route="unmatched"`).
+
+15. test/app.test.ts | Baris 204-246 | Keamanan / Cakupan test
+    Masalah: Test `trustProxy` belum menguji skenario IP publik langsung mengirim `x-forwarded-for` palsu dan tetap di-rate-limit berdasarkan IP aslinya.
+    Usul: Tambahkan kasus test dari `remoteAddress` publik dengan `x-forwarded-for` berbeda-beda hingga terkena `429`.
+
+16. test/app.test.ts | Baris 125-148 | Cakupan test
+    Masalah: Belum ada test untuk kegagalan alokasi kode setelah semua percobaan bentrok (`503`) dan input `url` non-string.
+    Usul: Tambahkan assertion untuk status `503` dan `400`.
+
+----------------------------------------------------------------------
+FILE YANG TIDAK BERMASALAH
+----------------------------------------------------------------------
+- Dockerfile
+- docker-compose.yml
+- nginx/nginx.conf
+- package.json
+- tsconfig.json
+- .env.example
+- .gitignore
+- .dockerignore
+- .nvmrc
+- README.md

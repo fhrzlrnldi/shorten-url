@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 4rem auto; padding: 0 1rem; color: #111; }
+    h1 { margin-bottom: 0.5rem; }
+    form { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
+    input[type="url"] { flex: 1; padding: 0.65rem 0.75rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 0.65rem 1rem; font-size: 1rem; background: #111; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    button.secondary { background: #eee; color: #111; }
+    .card { padding: 1rem; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .error { color: #b91c1c; margin-top: 0.5rem; }
+    .muted { color: #555; font-size: 0.9rem; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>URL Shortener</h1>
+  <p class="muted">Paste an http/https URL to generate a short link and track clicks.</p>
+
+  <form id="shorten-form">
+    <input id="url-input" type="url" placeholder="https://example.com/long-path" maxlength="2048" required>
+    <button type="submit">Shorten</button>
+  </form>
+
+  <p id="error" class="error" hidden></p>
+
+  <div id="result" class="card" hidden>
+    <div class="row">
+      <div>
+        <div class="muted">Short link</div>
+        <a id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button id="copy-btn" type="button" class="secondary">Copy</button>
+        <button id="refresh-btn" type="button" class="secondary">Refresh clicks</button>
+      </div>
+    </div>
+    <p style="margin-bottom:0;">Clicks: <strong id="click-count">0</strong></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('shorten-form');
+    const urlInput = document.getElementById('url-input');
+    const errorEl = document.getElementById('error');
+    const resultEl = document.getElementById('result');
+    const shortLinkEl = document.getElementById('short-link');
+    const clickCountEl = document.getElementById('click-count');
+    const copyBtn = document.getElementById('copy-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+
+    const COPY_RESET_MS = 1200;
+
+    let currentCode = null;
+    let errorSource = null;
+
+    function showError(msg, source) {
+      errorSource = source;
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
+
+    function clearError(source) {
+      if (!source || errorSource === source) {
+        errorSource = null;
+        errorEl.hidden = true;
+      }
+    }
+
+    async function refreshStats() {
+      if (!currentCode) return;
+      clearError('refresh');
+      try {
+        const res = await fetch(`/api/links/${encodeURIComponent(currentCode)}`);
+        if (!res.ok) {
+          showError('Failed to load click count', 'refresh');
+          return;
+        }
+        const data = await res.json();
+        clickCountEl.textContent = String(data.clicks);
+      } catch {
+        showError('Network error while refreshing click count', 'refresh');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      resultEl.hidden = true;
+
+      try {
+        const res = await fetch('/api/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: urlInput.value.trim() }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Failed to shorten URL', 'submit');
+          return;
+        }
+        currentCode = data.code;
+        shortLinkEl.href = data.shortUrl;
+        shortLinkEl.textContent = data.shortUrl;
+        clickCountEl.textContent = '0';
+        resultEl.hidden = false;
+      } catch {
+        showError('Network error while creating short link', 'submit');
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!shortLinkEl.textContent) return;
+      clearError('copy');
+      if (!navigator.clipboard?.writeText) {
+        showError('Clipboard is unavailable; please copy the short link manually.', 'copy');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(shortLinkEl.textContent);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, COPY_RESET_MS);
+      } catch {
+        showError('Failed to copy automatically; please copy the short link manually.', 'copy');
+      }
+    });
+
+    refreshBtn.addEventListener('click', refreshStats);
+    window.addEventListener('focus', refreshStats);
+  </script>
+</body>
+</html>
