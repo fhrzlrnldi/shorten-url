@@ -64,17 +64,17 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_INSTANCE_ID != ''
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: read
     # Queue overlapping deploys instead of canceling an active rollout mid-update.
     concurrency:
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - name: Configure AWS credentials via OIDC
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Deploy to EC2 via AWS SSM
