@@ -13,10 +13,12 @@ Minimalist URL shortener built with Node.js (TypeScript, Fastify), PostgreSQL (`
 > **Note on Rate Limiting:** Rate limiting on `POST /api/links` stores counters in memory inside each `app` process. When running multiple replicas (`--scale app=3`), the limit is enforced independently per replica.
 
 ## Environment Variables
-Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` (required):
+Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` (both required):
 - `POSTGRES_PASSWORD` (required, no default)
 - `POSTGRES_USER` (default `postgres`)
 - `POSTGRES_DB` (default `shorten_url`)
+- `GRAFANA_ADMIN_PASSWORD` (required, no default)
+- `GRAFANA_ADMIN_USER` (default `admin`)
 - `PORT` (fixed `3000` in Compose to match Nginx upstream; configurable for local run)
 - `BASE_URL` (default `http://localhost`)
 - `APP_IMAGE` (default `url-shortener:local`)
@@ -59,7 +61,28 @@ Workflow: [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)
 
 ### GitHub Repository Variables (`Settings -> Secrets and variables -> Actions -> Variables`)
 - `EC2_INSTANCE_ID`: Target EC2 instance ID (deploy is skipped if empty)
-- `AWS_ROLE_ARN`: IAM role ARN trusted by GitHub OIDC
 - `AWS_REGION`: AWS region of the EC2 instance (e.g. `ap-southeast-1`)
 - `APP_URL`: Public base URL for the `/health` smoke test (e.g. `http://your-domain-or-ip`)
+
+## Monitoring (Prometheus + Grafana)
+Prometheus scrapes `/metrics` from all `app` replicas every `15s` over the internal Docker network (`dns_sd_configs` on `app:3000`). Neither Prometheus nor `/metrics` is exposed publicly by Nginx.
+
+Grafana binds only to `127.0.0.1:3001` with anonymous access disabled and auto-provisions the Prometheus datasource and the **URL Shortener Overview** dashboard.
+
+### Access Grafana via AWS SSM Port Forwarding
+```bash
+aws ssm start-session \
+  --target <EC2_INSTANCE_ID> \
+  --document-name AWS-StartPortForwardingSession \
+  --parameters '{"portNumber":["3001"],"localPortNumber":["3001"]}'
+```
+Then open `http://localhost:3001` and sign in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD`.
+
+### Dashboard Panels
+- **App Replicas Up**: `count(up == 1)`
+- **Total Redirects (302)**: `sum(http_requests_total{route="/:code",status_code="302"})`
+- **Request Rate (req/s)**: `sum by (route) (rate(http_requests_total[1m]))`
+- **Latency p95 (s)**: `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))`
+- **5xx Error Rate (req/s)**: `sum(rate(http_requests_total{status_code=~"5.."}[5m]))`
+- **Process Resident Memory**: `process_resident_memory_bytes{job="url-shortener"}`
 

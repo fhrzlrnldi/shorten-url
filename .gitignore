@@ -3,3 +3,8 @@ dist/
 .env
 *.log
 coverage/
+*.docx
+batch*.txt
+*-verifikasi.txt
+review-report.txt
+aws.txt

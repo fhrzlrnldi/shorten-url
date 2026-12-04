@@ -92,7 +92,7 @@ jobs:
           (grep -v '^APP_IMAGE=' .env || true) > .env.tmp
           printf 'APP_IMAGE=%s\n' "__IMAGE_TAG__" >> .env.tmp
           mv .env.tmp .env
-          docker compose pull app db nginx
+          docker compose pull
           docker compose up -d --no-build --scale app=3 --wait
           # Recreate nginx so upstream connections reset cleanly to the new app containers.
           docker compose up -d --no-deps --force-recreate nginx
