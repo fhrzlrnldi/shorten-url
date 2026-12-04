@@ -5,47 +5,321 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>URL Shortener</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 600px; margin: 4rem auto; padding: 0 1rem; color: #111; }
-    h1 { margin-bottom: 0.5rem; }
-    form { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
-    input[type="url"] { flex: 1; padding: 0.65rem 0.75rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
-    button { padding: 0.65rem 1rem; font-size: 1rem; background: #111; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-    button.secondary { background: #eee; color: #111; }
-    .card { padding: 1rem; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-    .error { color: #b91c1c; margin-top: 0.5rem; }
-    .muted { color: #555; font-size: 0.9rem; }
-    [hidden] { display: none; }
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f5;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --focus-ring: #2563eb;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-subtle: #0f172a;
+        --text: #f8fafc;
+        --text-muted: #cbd5e1;
+        --border: #334155;
+        --accent: #2563eb;
+        --accent-hover: #3b82f6;
+        --accent-text: #ffffff;
+        --focus-ring: #93c5fd;
+        --error-bg: #450a0a;
+        --error-border: #b91c1c;
+        --error-text: #fecaca;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: var(--space-5);
+    }
+
+    .page-title {
+      margin: 0 0 var(--space-2);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: stretch;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      padding: var(--space-3);
+      font: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .url-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .url-input:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-3) var(--space-4);
+      font: inherit;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--text-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn[aria-busy="true"] {
+      cursor: wait;
+    }
+
+    .url-input:focus-visible,
+    .btn:focus-visible,
+    .short-link:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .error-banner {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius);
+      color: var(--error-text);
+      font-size: 0.95rem;
+    }
+
+    .error-banner::before {
+      content: "Error: ";
+      font-weight: 700;
+    }
+
+    .result-card {
+      margin-top: var(--space-4);
+      padding: var(--space-5);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .short-link {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-all;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .short-link {
+        color: var(--focus-ring);
+      }
+    }
+
+    .result-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .stats-label {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .click-count {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    [hidden] {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        flex-direction: column;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>URL Shortener</h1>
-  <p class="muted">Paste an http/https URL to generate a short link and track clicks.</p>
+  <main class="container">
+    <header class="page-header">
+      <h1 class="page-title">URL Shortener</h1>
+      <p class="page-subtitle">Paste an http or https URL to create a short link and monitor clicks.</p>
+    </header>
 
-  <form id="shorten-form">
-    <input id="url-input" type="url" placeholder="https://example.com/long-path" maxlength="2048" required>
-    <button type="submit">Shorten</button>
-  </form>
+    <section class="panel" aria-label="Create short link">
+      <form id="shorten-form">
+        <label for="url-input" class="field-label">Destination URL</label>
+        <div class="form-row">
+          <input
+            id="url-input"
+            class="url-input"
+            type="url"
+            placeholder="https://example.com/long-path"
+            maxlength="2048"
+            required
+          >
+          <button id="submit-btn" type="submit" class="btn btn-primary">Shorten</button>
+        </div>
+      </form>
 
-  <p id="error" class="error" hidden></p>
+      <p id="error" class="error-banner" role="alert" aria-live="assertive" hidden></p>
+    </section>
 
-  <div id="result" class="card" hidden>
-    <div class="row">
-      <div>
-        <div class="muted">Short link</div>
-        <a id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+    <section id="result" class="result-card" aria-live="polite" hidden>
+      <div class="result-header">
+        <div>
+          <div class="result-label">Short link</div>
+          <a id="short-link" class="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="result-actions">
+          <button id="copy-btn" type="button" class="btn btn-secondary">Copy</button>
+          <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh clicks</button>
+        </div>
       </div>
-      <div style="display:flex; gap:0.5rem;">
-        <button id="copy-btn" type="button" class="secondary">Copy</button>
-        <button id="refresh-btn" type="button" class="secondary">Refresh clicks</button>
+
+      <div class="stats-row">
+        <span class="stats-label">Total clicks</span>
+        <strong id="click-count" class="click-count">0</strong>
       </div>
-    </div>
-    <p style="margin-bottom:0;">Clicks: <strong id="click-count">0</strong></p>
-  </div>
+    </section>
+  </main>
 
   <script>
     const form = document.getElementById('shorten-form');
     const urlInput = document.getElementById('url-input');
+    const submitBtn = document.getElementById('submit-btn');
     const errorEl = document.getElementById('error');
     const resultEl = document.getElementById('result');
     const shortLinkEl = document.getElementById('short-link');
@@ -91,6 +365,9 @@
       e.preventDefault();
       clearError();
       resultEl.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.textContent = 'Shortening...';
 
       try {
         const res = await fetch('/api/links', {
@@ -110,6 +387,10 @@
         resultEl.hidden = false;
       } catch {
         showError('Network error while creating short link', 'submit');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitBtn.textContent = 'Shorten';
       }
     });
 
