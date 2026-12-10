@@ -2,7 +2,7 @@
 
 Minimalist URL shortener built with Node.js (TypeScript, Fastify), PostgreSQL (`pg`), Nginx, and Docker Compose.
 
-Live demo: http://15.134.54.187
+Live demo: http://15.134.54.187 ( depends if still works because of limit credit )
 
 ## Architecture
 ```text
